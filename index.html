@@ -55,6 +55,20 @@ a.live{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--i
 #block.listing #cShow{display:none}
 #mark{font-size:16px;letter-spacing:-.03em;white-space:nowrap}
 #mark b{font-weight:700}#mark span{font-weight:200}
+/* the title block scales with the screen: type and cells grow on wide screens and tighten on small phones */
+#block{font-size:clamp(12.5px,3.6vw,15px)}
+#block .cell{padding:.36em .57em .43em}
+#block .cell small{font-size:clamp(9px,2.6vw,10.5px)}
+#block #mark{font-size:clamp(14.5px,4.1vw,17px)}
+#block #pdfBtn,#block .tap{font-size:inherit}
+#filters .tap{font-size:inherit!important}
+@media (min-width:760px){
+  #block{width:clamp(520px,40vw,860px);font-size:clamp(13.5px,.95vw,19px)}
+  #block .cell small{font-size:clamp(10px,.68vw,13.5px)}
+  #block #mark{font-size:clamp(16px,1.1vw,22px)}
+  #pdfBtn svg{width:.8em;height:auto}
+}
+
 #shapes,#shapeList,#filters{display:flex;align-items:center;min-width:0;line-height:1.25}
 .tap{padding:2px 4px;white-space:nowrap;font-weight:300;color:var(--ink-2);transition:color .15s}
 .tap.on{font-weight:700;color:var(--ink)}
