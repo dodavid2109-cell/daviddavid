@@ -62,6 +62,11 @@ a.live{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--i
 #block #mark{font-size:clamp(14.5px,4.1vw,17px)}
 #block #pdfBtn,#block .tap{font-size:inherit}
 #filters .tap{font-size:inherit!important}
+/* nothing in the title block ever wraps: rows stay on one line, the portfolio button drops to its icon where space is short */
+#block #sheets,#block #filters,#block #shapes,#block #shapeList{flex-wrap:nowrap!important;white-space:nowrap}
+#block .cell>*{white-space:nowrap}
+@media (max-width:345px){#block #sheets{gap:0 7px}#block{font-size:12px}#block #mark{font-size:13.5px}}
+@media (max-width:759px){#pdfBtn .pdfLabel{display:none}#pdfBtn{gap:0;padding:2px 5px 3px!important}#pdfBtn svg{width:.85em;height:auto}}
 @media (min-width:760px){
   #block{width:clamp(520px,40vw,860px);font-size:clamp(13.5px,.95vw,19px)}
   #block .cell small{font-size:clamp(10px,.68vw,13.5px)}
@@ -369,7 +374,7 @@ a.live{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--i
   <div class="cell" id="cName"><small>drawn by</small>
     <!-- MARK: your mark goes here. Replace the two spans with an <img> or <svg> when it is ready. -->
     <button id="mark" aria-haspopup="true" aria-expanded="false" aria-label="david david, show contact details"><b>david</b> <span>david</span></button></div>
-  <div class="cell" id="cList"><small>sheets</small><div id="sheets"><button id="listBtn">project list</button><button id="resumeBtn">resume</button><a id="pdfBtn" href="david-david-portfolio.pdf" download="david-david-portfolio.pdf" target="_blank" rel="noopener" aria-label="Download portfolio, PDF">portfolio<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M6 1.5v6.2M3.2 5l2.8 2.8L8.8 5M1.8 10.5h8.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg></a></div></div>
+  <div class="cell" id="cList"><small>sheets</small><div id="sheets"><button id="listBtn">project list</button><button id="resumeBtn">resume</button><a id="pdfBtn" href="david-david-portfolio.pdf" download="david-david-portfolio.pdf" target="_blank" rel="noopener" aria-label="Download portfolio, PDF"><span class="pdfLabel">portfolio</span><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M6 1.5v6.2M3.2 5l2.8 2.8L8.8 5M1.8 10.5h8.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg></a></div></div>
   <div class="cell" id="cSound"><small>sound</small><button id="soundBtn" aria-pressed="false">off</button></div>
   <div class="cell" id="cForm"><small>form</small><div id="shapes"></div></div>
   <div class="cell" id="cShow"><small>show . <span id="count"></span> pieces</small><div id="filters"></div></div>
