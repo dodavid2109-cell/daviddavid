@@ -1612,7 +1612,7 @@ function pathPoints(name,n,seed){
   return{pts,L};
 }
 function layout(animate=true){
-  const name=SITE.shapes[shape],drawnForm=name!=='grid',inForm=t=>matches(t.item)&&(!t.extra||(drawnForm&&filter!=='all')),vis=tiles.filter(inForm);
+  const name=SITE.shapes[shape],drawnForm=name!=='grid',inForm=t=>matches(t.item)&&(drawnForm||!t.extra),vis=tiles.filter(inForm);
   tiles.forEach(t=>{t.ta=inForm(t)?1:0});
   const n=vis.length;
   $('#count').textContent=items.filter(matches).length;
@@ -1630,15 +1630,35 @@ function layout(animate=true){
     const heroes=shuffled(vis.filter(t=>t.item.hero&&!t.extra),7),rest=shuffled(vis.filter(t=>!t.item.hero||t.extra),11),ord=heroes.concat(rest);
     const u=Math.min(.44,Math.sqrt(4*Math.PI*1.45/Math.max(n,6)));
     const all=shuffled(pts.slice(0,heroes.length*2),3).concat(pts.slice(heroes.length*2));
-    ord.forEach((t,i)=>{t.p=all[i];t.u=u;t.g=null});
+    ord.forEach((t,i)=>{t.p=all[i];t.u=u;t.g=null});scatterRepeats(vis);
     lines=sphereLines().map(([a,b])=>[a,b]);
     return;
   }
   R=Math.min(vw*(name==='fan'?.39:.47),(vh-topPad-botPad)*.46);
   const{pts,L}=pathPoints(name,n,21);
   const k={pentagram:3.5,lattice:3.0,fan:2.7}[name],u=clamp(L/n*k,.12,.46);
-  shuffled(vis,5).forEach((t,i)=>{t.p=pts[i];t.u=u;t.g=null});
+  shuffled(vis,5).forEach((t,i)=>{t.p=pts[i];t.u=u;t.g=null});scatterRepeats(vis);
   lines=pathSegs(name).map(([a,b])=>[[a[0],a[1],0],[b[0],b[1],0]]);
+}
+/* repeats exist only to fill the drawn forms: push every copy of a piece as far as possible from its others */
+function scatterRepeats(vis){
+  const byId=new Map();for(const t of vis){const k=t.item.id;if(!byId.has(k))byId.set(k,[]);byId.get(k).push(t)}
+  const near=t=>{let m=1e9;for(const o of byId.get(t.item.id))if(o!==t){const d=Math.hypot(t.p[0]-o.p[0],t.p[1]-o.p[1],t.p[2]-o.p[2]);if(d<m)m=d}return m};
+  const movable=vis.filter(t=>t.extra||!t.item.hero),dup=movable.filter(t=>byId.get(t.item.id).length>1);if(!dup.length)return;
+  let seed=97;const rnd=n=>{seed=(seed*16807)%2147483647;return seed%n};
+  for(let k=0;k<6000;k++){
+    const a=dup[rnd(dup.length)],b=movable[rnd(movable.length)];if(a===b||a.item.id===b.item.id)continue;
+    const before=Math.min(near(a),near(b));const pa=a.p;a.p=b.p;b.p=pa;
+    if(Math.min(near(a),near(b))<=before){b.p=a.p;a.p=pa}
+  }
+  /* always work on the closest pair: move one copy to the swap that opens it up most */
+  for(let k=0;k<600;k++){
+    let a=null,da=1e9;for(const t of dup){const d=near(t);if(d<da){da=d;a=t}}
+    let best=null,bestD=da;
+    for(let j=0;j<80;j++){const b=movable[rnd(movable.length)];if(b===a||b.item.id===a.item.id)continue;
+      const pa=a.p;a.p=b.p;b.p=pa;const d=Math.min(near(a),near(b));b.p=a.p;a.p=pa;if(d>bestD){bestD=d;best=b}}
+    if(!best)continue;const pa=a.p;a.p=best.p;best.p=pa;
+  }
 }
 function layoutGrid(vis){
   const cols=vw<600?4:vw<1000?6:vw<1500?8:10,gap=vw<600?5:7,l=vw<760?(parseFloat(getComputedStyle($('#block')).left)||16):16,cw=(vw-l*2-gap*(cols-1))/cols;
