@@ -41,7 +41,8 @@ a{color:inherit}
 .cell>button,.cell>a{text-align:left;line-height:1.25;padding:2px 0}
 #cName{grid-column:span 4}#cList{grid-column:span 6}
 #sheets{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;min-width:0}#sheets button,#sheets a{line-height:1.25;padding:2px 0;white-space:nowrap}
-a.live{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);padding:4px 9px 5px;font-family:var(--display);font-size:15px;color:var(--ink);text-decoration:none;margin-top:4px}a.live:hover{background:var(--ink);color:var(--ground)}
+a.live{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);padding:4px 9px 5px;font-family:var(--display);font-size:15px;color:var(--ink);text-decoration:none;margin-top:4px}a.live:hover{background:var(--ink);color:var(--ground)}a.live[hidden]{display:none}
+#noteLive[hidden]{display:none!important}
 #noteLive{grid-column:1/-1;justify-self:start;font-size:13px;padding:2px 7px 3px;margin-top:2px}
 #pdfBtn{text-decoration:none;display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--ink);padding:1px 6px 2px!important;margin:2px 0}#pdfBtn:hover{background:var(--ink);color:var(--ground)}#pdfBtn svg{flex:none;margin-top:1px}#pdfBtn:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 @media (max-width:759px){#sheets{gap:0 9px}}
@@ -1800,7 +1801,7 @@ function fillLens(o){
     hi.decode&&hi.decode().catch(()=>{});
   }
   $('#noteCap').textContent='[above] '+o.caption;
-  {const L=$('#noteLive');L.hidden=!o.proj.link;if(o.proj.link){L.textContent=o.proj.link.label+' \u2197';L.href=o.proj.link.url}}
+  {const L=$('#noteLive');L.hidden=!o.proj.link;if(o.proj.link){L.textContent=o.proj.link.label;L.href=o.proj.link.url}}
   $('#noteLink').textContent=o.proj.title+' '+dateLine(o.proj);
   const l=o.proj.list,i=l.indexOf(o);$('#pgNum').textContent=(i+1)+'/'+l.length;$('#pgPrev').hidden=$('#pgNext').hidden=$('#pgNum').hidden=l.length<2;
 }
@@ -1816,11 +1817,9 @@ function drawAnn(o,r){
   const at=d=>[ex+u*d,ey-u*d];
   const wire=`M${nx} ${ny}V${elbowY}L${ex} ${ey}`;
   if(o.kind==='walk'){const wr=`M${nx} ${ny}V${h+3}`;ann.setAttribute('width',w);ann.setAttribute('height',h);ann.innerHTML=`<path class="thin draw" pathLength="1" d="${wr}"/><rect class="open" x="${nx-3}" y="${ny-3}" width="6" height="6"/>`;const n0=$('#note'),W0=Math.min(vw-r.x-nx-9-16,560);n0.style.top=(h+14)+'px';n0.style.paddingLeft=(nx+9)+'px';n0.style.width=(nx+9+W0)+'px';return}
-  let s=`<path class="halo draw" pathLength="1" d="${wire}"/><path class="thin draw" pathLength="1" d="${wire}"/>`;
-  s+=`<rect class="open" x="${nx-3}" y="${ny-3}" width="6" height="6"/>`;
+  let s=`<rect class="open" x="${nx-3}" y="${ny-3}" width="6" height="6"/>`;
   const AL=10,AW=2.6,B=at(L-AL),T=at(L),run=`M${ex} ${ey}L${B[0]} ${B[1]}`;
   const head=`M${T[0]} ${T[1]}L${B[0]+u*AW} ${B[1]+u*AW}L${B[0]-u*AW} ${B[1]-u*AW}Z`;
-  s+=`<g class="late"><path class="halo" d="${run}"/><path class="thin" d="${run}"/><path class="nib" d="${head}"/></g>`;
   ann.setAttribute('width',w);ann.setAttribute('height',h);ann.innerHTML=s;
   const n=$('#note'),W=Math.min(vw-r.x-nx-9-16,560);n.style.top=(h+14)+'px';n.style.paddingLeft=(nx+9)+'px';n.style.width=(nx+9+W)+'px';
 }
@@ -1889,7 +1888,7 @@ function makeHead(p){
   const pv=el('button','step','\u2039'),nx_=el('button','step','\u203A');
   pv.setAttribute('aria-label','Previous project, '+seq[(k-1+seq.length)%seq.length].title);nx_.setAttribute('aria-label','Next project, '+seq[(k+1)%seq.length].title);
   pv.onclick=()=>go(-1);nx_.onclick=()=>go(1);row.append(pv,el('h1','',p.title),nx_);head.append(row);rd.stepProject=go;
-  const m=el('div','meta');m.append(el('p','sub',p.details));if(p.credits)m.append(el('p','sub',p.credits));m.append(el('p','text',p.text));if(p.link){const q=el('p'),a=el('a','live',p.link.label+' \u2197');a.href=p.link.url;a.target='_blank';a.rel='noopener';q.append(a);m.append(q)}head.append(m);
+  const m=el('div','meta');m.append(el('p','sub',p.details));if(p.credits)m.append(el('p','sub',p.credits));m.append(el('p','text',p.text));if(p.link){const q=el('p'),a=el('a','live',p.link.label);a.href=p.link.url;a.target='_blank';a.rel='noopener';q.append(a);m.append(q)}head.append(m);
   return head;
 }
 function openProject(p,fromHash){
