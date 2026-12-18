@@ -1612,7 +1612,7 @@ function pathPoints(name,n,seed){
   return{pts,L};
 }
 function layout(animate=true){
-  const name=SITE.shapes[shape],drawnForm=name!=='grid',inForm=t=>matches(t.item)&&(drawnForm||!t.extra),vis=tiles.filter(inForm);
+  const name=SITE.shapes[shape],drawnForm=name!=='grid',inForm=t=>matches(t.item)&&(!t.extra||(drawnForm&&filter!=='all')),vis=tiles.filter(inForm);
   tiles.forEach(t=>{t.ta=inForm(t)?1:0});
   const n=vis.length;
   $('#count').textContent=items.filter(matches).length;
