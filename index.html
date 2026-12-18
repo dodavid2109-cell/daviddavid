@@ -1528,8 +1528,12 @@ function buildItems(){
   const mk=(o,extra)=>({item:o,extra,alpha:1,x:0,y:0,w:1,h:1,z:0,fx:0,fy:0,fw:1,fh:1,fa:0,delay:0,ta:1,p:[0,0,0],g:null});
   items.forEach(o=>tiles.push(mk(o,false)));
   /* the drawn forms need more tiles than there are pieces of work, so they repeat some */
+  /* at most 95 pieces on the home field: take them a project at a time, heroes first */
+  {const lists=PROJECTS.filter(p=>!p.folders).map(p=>{const l=p.list.filter(o=>!o.minor);return l.filter(o=>o.hero).concat(l.filter(o=>!o.hero))});
+   const keep=new Set();for(let r=0;keep.size<95&&lists.some(l=>l.length>r);r++)for(const l of lists)if(l[r]&&keep.size<95)keep.add(l[r]);
+   for(const o of items)if(!o.minor&&!keep.has(o))o.minor=true}
   const pool=shuffled(items.filter(o=>!o.minor),29);
-  for(let i=0;i<110;i++)tiles.push(mk(pool[i%pool.length],true));
+  for(let i=0;i<95;i++)tiles.push(mk(pool[i%pool.length],true));
 }
 
 /* view */
